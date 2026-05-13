@@ -36,13 +36,16 @@
             <xacro:if value="${use_fake}">
                 <ros2_control name="${name}" type="system">
                     <hardware>
-                        <plugin>fake_components/GenericSystem</plugin>
+                        <plugin>mock_components/GenericSystem</plugin>
                     </hardware>
                     <joint name="bravo_axis_a">
-                        <param name="initial_position">0.0</param>
                         <command_interface name="position" />
-                        <state_interface name="position"/>
-                        <state_interface name="velocity"/>
+                        <state_interface name="position">
+                            <param name="initial_value">0.0</param>
+                        </state_interface>
+                        <state_interface name="velocity">
+                            <param name="initial_value">0.0</param>
+                        </state_interface>
                     </joint>
                 </ros2_control>
             </xacro:if>
