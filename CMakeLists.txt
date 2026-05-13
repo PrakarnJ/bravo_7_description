@@ -6,7 +6,7 @@ find_package(urdf REQUIRED)
 find_package(xacro REQUIRED)
 #for Control
 find_package(ros2_control REQUIRED)
-find_package(gazebo_ros2_control REQUIRED)
+find_package(gz_ros2_control REQUIRED)
 find_package(joint_state_broadcaster REQUIRED)
 find_package(joint_trajectory_controller REQUIRED)
 find_package(velocity_controllers REQUIRED)
