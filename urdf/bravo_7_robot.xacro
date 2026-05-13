@@ -1,0 +1,40 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="bravo_7_robot">
+
+    <xacro:arg name="bpl_initial_positions_file" default="$(find bravo_7_description)/config/bravo_7_initial_positions.yaml" />
+    <xacro:arg name="static" default="true" />
+    <xacro:arg name="parent" default="base_link" />
+    <xacro:arg name="use_gazebo" default="false" />
+    <xacro:arg name="use_fake" default="false" />
+    <xacro:arg name="use_passive_gripper" default="false" />
+
+    <xacro:include filename="$(find bravo_7_description)/urdf/bravo_7_ft.urdf.xacro"/>
+    <xacro:include filename="$(find bravo_7_description)/urdf/end_effectors/passive_gripper.urdf.xacro" />
+    <xacro:include filename="$(find bravo_7_description)/urdf/end_effectors/finger_jaws.urdf.xacro"/>
+    <xacro:include filename="$(find bravo_7_description)/urdf/ros2_control/bravo_7.ros2_control.xacro" />
+    <xacro:include filename="$(find bravo_7_description)/urdf/ros2_control/bravo_7_gripper.ros2_control.xacro" />
+
+    <xacro:if value="$(arg static)">
+        <link name="$(arg parent)"/>
+    </xacro:if>
+
+    <xacro:bravo_7_ros2_control name="BPLRobotHardwareInterface" 
+        prefix="" use_gazebo="$(arg use_gazebo)" use_fake="$(arg use_fake)" 
+        bpl_initial_positions_file="$(arg bpl_initial_positions_file)"/>
+
+    <xacro:bravo_7_gripper_ros2_control name="BPLGripperHardwareInterface" prefix="" 
+        use_gazebo="$(arg use_gazebo)" use_fake="$(arg use_fake)" />
+
+    <xacro:bravo_7 parent="$(arg parent)" name="bravo">
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+    </xacro:bravo_7>
+
+    <xacro:if value="$(arg use_passive_gripper)">
+        <xacro:passive_gripper prefix="" connected_to="bravo_jaws_base_link"/>
+    </xacro:if>
+    <xacro:unless value="$(arg use_passive_gripper)">
+        <xacro:bravo_finger_jaws parent="bravo_jaws_base_link" name="bravo_finger_jaws" axis_a="bravo_axis_a">
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+        </xacro:bravo_finger_jaws>
+    </xacro:unless>
+</robot>

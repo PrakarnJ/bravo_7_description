@@ -1,0 +1,168 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="https://ros.org/wiki/xacro" name="bravo_7_robot">
+
+    <xacro:arg name="bpl_initial_positions_file" default="$(find bravo_7_description)/config/bravo_7_initial_positions.yaml" />
+    <xacro:arg name="static" default="true" />
+    <xacro:arg name="parent" default="world" />
+    <xacro:arg name="use_gazebo" default="true" />
+    <xacro:arg name="use_fake" default="false" />
+    <xacro:arg name="use_passive_gripper" default="false" />
+
+    <xacro:include filename="$(find bravo_7_description)/urdf/bravo_7_ft.urdf.gazebo.xacro"/>
+    <xacro:include filename="$(find bravo_7_description)/urdf/end_effectors/passive_gripper.urdf.xacro" />
+    <xacro:include filename="$(find bravo_7_description)/urdf/end_effectors/finger_jaws.urdf.xacro"/>
+    <xacro:include filename="$(find bravo_7_description)/urdf/ros2_control/bravo_7.ros2_control.xacro" />
+    <xacro:include filename="$(find bravo_7_description)/urdf/ros2_control/bravo_7_gripper.ros2_control.xacro" />
+
+    <xacro:if value="$(arg static)">
+        <link name="$(arg parent)"/>
+        <gazebo reference="$(arg parent)">
+            <static>true</static>
+        </gazebo>
+    </xacro:if>
+
+    <xacro:bravo_7_ros2_control name="BPLRobotHardwareInterface" 
+        prefix="" use_gazebo="$(arg use_gazebo)" use_fake="$(arg use_fake)" 
+        bpl_initial_positions_file="$(arg bpl_initial_positions_file)"/>
+
+    <xacro:bravo_7_gripper_ros2_control name="BPLGripperHardwareInterface" prefix="" 
+        use_gazebo="$(arg use_gazebo)" use_fake="$(arg use_fake)" />
+
+    <xacro:bravo_7 parent="$(arg parent)" name="bravo">
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+    </xacro:bravo_7>
+
+    <xacro:if value="$(arg use_passive_gripper)">
+        <xacro:passive_gripper prefix="" connected_to="bravo_jaws_base_link"/>
+        <gazebo reference="gripbase_link">
+            <mu1>1.0</mu1>
+            <mu2>1.0</mu2>
+            <kp>3000000.0</kp>
+            <material>Gazebo/Yellow</material>
+        </gazebo> 
+    </xacro:if>
+    <xacro:unless value="$(arg use_passive_gripper)">
+        <xacro:bravo_finger_jaws parent="bravo_jaws_base_link" name="bravo_finger_jaws" axis_a="bravo_axis_a">
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+        </xacro:bravo_finger_jaws>
+        <gazebo reference="bravo_finger_jaws_base_link">
+            <mu1>0.01</mu1>
+            <mu2>0.01</mu2>
+            <kp>3000000.0</kp>
+            <material>Gazebo/Green</material>
+        </gazebo>
+
+        <gazebo reference="bravo_finger_jaws_rs2_300_link">
+            <mu1>0.01</mu1>
+            <mu2>0.01</mu2>
+            <kp>3000000.0</kp>
+            <material>Gazebo/Black</material>
+        </gazebo>
+
+        <gazebo reference="bravo_finger_jaws_rs2_301_link">
+            <mu1>0.01</mu1>
+            <mu2>0.01</mu2>
+            <kp>3000000.0</kp>
+            <material>Gazebo/Black</material>
+        </gazebo>
+    </xacro:unless>
+
+    <gazebo reference="bravo_base_link">
+        <mu1>0.01</mu1>
+        <mu2>0.01</mu2>
+        <kp>3000000.0</kp>
+        <material>Gazebo/Black</material>
+    </gazebo>
+
+    <gazebo reference="bravo_1019_end_link">
+        <mu1>0.01</mu1>
+        <mu2>0.01</mu2>
+        <kp>3000000.0</kp>
+        <material>Gazebo/Red</material>
+    </gazebo>
+
+    <gazebo reference="bravo_1013_base_link">
+        <mu1>0.01</mu1>
+        <mu2>0.01</mu2>
+        <kp>3000000.0</kp>
+        <material>Gazebo/Yellow</material>
+    </gazebo>
+
+    <gazebo reference="bravo_1013_joint_link">
+        <mu1>0.01</mu1>
+        <mu2>0.01</mu2>
+        <material>Gazebo/Green</material>
+    </gazebo>
+
+    <gazebo reference="bravo_1026_0_base_link">
+        <mu1>0.01</mu1>
+        <mu2>0.01</mu2>
+        <kp>3000000.0</kp>
+        <material>Gazebo/Yellow</material>
+    </gazebo>
+
+    <gazebo reference="bravo_1026_0_joint_link">
+        <mu1>0.01</mu1>
+        <mu2>0.01</mu2>
+        <kp>3000000.0</kp>
+        <material>Gazebo/Green</material>
+    </gazebo>
+
+
+    <gazebo reference="bravo_1026_1_joint_link">
+        <mu1>0.01</mu1>
+        <mu2>0.01</mu2>
+        <kp>3000000.0</kp>
+        <material>Gazebo/Red</material>
+    </gazebo>
+
+    <gazebo reference="bravo_1023_0_base_link">
+        <mu1>0.01</mu1>
+        <mu2>0.01</mu2>
+        <kp>3000000.0</kp>
+        <material>Gazebo/Yellow</material>
+    </gazebo>
+
+    <gazebo reference="bravo_1023_0_joint_link">
+        <mu1>0.01</mu1>
+        <mu2>0.01</mu2>
+        <kp>3000000.0</kp>
+        <material>Gazebo/Green</material>
+    </gazebo>
+
+    <gazebo reference="bravo_1023_1_joint_link">
+        <mu1>0.01</mu1>
+        <mu2>0.01</mu2>
+        <kp>3000000.0</kp>
+        <material>Gazebo/Red</material>
+    </gazebo>
+
+    <gazebo reference="bravo_1038_base_link">
+        <mu1>0.01</mu1>
+        <mu2>0.01</mu2>
+        <kp>3000000.0</kp>
+        <material>Gazebo/Red</material>
+    </gazebo>
+
+    <gazebo reference="bravo_1070_base_link">
+        <mu1>0.01</mu1>
+        <mu2>0.01</mu2>
+        <kp>3000000.0</kp>
+        <material>Gazebo/White</material>
+    </gazebo>
+
+    <gazebo reference="bravo_1030_base_link">
+        <mu1>0.01</mu1>
+        <mu2>0.01</mu2>
+        <kp>3000000.0</kp>
+        <material>Gazebo/White</material>
+    </gazebo>
+
+    <gazebo>
+        <plugin name="gazebo_ros2_control" filename="libgazebo_ros2_control.so">
+            <!-- <robot_param>robot_description</robot_param> -->
+            <parameters>$(find bravo_7_description)/config/bravo_7_ros2_controllers.gazebo.yaml</parameters>
+        </plugin>
+    </gazebo>
+
+</robot>

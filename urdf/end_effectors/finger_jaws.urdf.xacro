@@ -1,0 +1,97 @@
+<?xml version="1.0"?>
+<robot name="bravo_finger_jaws" xmlns:xacro="http://ros.org/wiki/xacro">
+    <xacro:macro name="bravo_finger_jaws" params="parent *origin name:=bravo_finger_jaws axis_a">
+        <material name="${name}_black">
+            <color rgba="0.3 0.3 0.3 1" />
+        </material>
+        <joint name="${name}_joint" type="fixed">
+            <xacro:insert_block name="origin" />
+            <parent link="${parent}"/>
+            <child link="${name}_base_link" />
+        </joint>
+
+        <link name="bravo_tcp"/>
+
+        <joint name="tcp_joint" type="fixed">
+            <parent link="${parent}"/>
+            <child link="bravo_tcp" />
+            <origin xyz="0.1 0 0" rpy="0 0 0"/>
+        </joint>
+
+        <link name="${name}_base_link">
+            <visual>
+                <geometry>
+                    <mesh filename="package://bravo_7_description/meshes/RS2-257.stl"/>
+                </geometry>
+                <material name="${name}_black"/>
+            </visual>
+            <collision>
+                <geometry>
+                    <mesh filename="package://bravo_7_description/meshes/RS2-257.stl"/>
+                </geometry>
+            </collision>
+            <inertial>
+                <!-- <origin xyz="0.028 -0.001 0.0" rpy="0 0 0"/> -->
+                <mass value="2e-06"/>
+                <inertia ixx="1.1e-09" ixy="0" ixz="0" iyy="1.1e-09" iyz="0" izz="1.1e-09"/>
+            </inertial>
+        </link>
+
+        <link name="${name}_rs2_300_link">
+            <visual>
+                <geometry>
+                    <mesh filename="package://bravo_7_description/meshes/RS2-300.stl"/>
+                </geometry>
+                <material name="${name}_black"/>
+            </visual>
+            <collision>
+                <geometry>
+                    <mesh filename="package://bravo_7_description/meshes/RS2-300.stl"/>
+                </geometry>
+            </collision>
+            <inertial>
+                <origin rpy="0 0 2.78554548618295" xyz="0.0595 -0.0267 0"/>
+                <mass value="2e-06"/>
+                <inertia ixx="1.1e-09" ixy="0" ixz="0" iyy="1.1e-09" iyz="0" izz="1.1e-09"/>
+            </inertial>
+        </link>
+
+        <joint name="${name}_rs2_300_joint" type="revolute">
+            <origin xyz="0.0241 0.0268 0" rpy="0 0 0"/>
+            <axis xyz="0 0 1"/>
+            <parent link="${name}_base_link"/>
+            <child link="${name}_rs2_300_link"/>
+            <limit lower="0" upper="1.0" effort="10" velocity="10"/>
+            <mimic joint="${axis_a}" multiplier="54" offset="0"/>
+        </joint>
+
+        <link name="${name}_rs2_301_link">
+            <visual>
+                <geometry>
+                    <mesh filename="package://bravo_7_description/meshes/RS2-301.stl"/>
+                </geometry>
+                <material name="${name}_black"/>
+            </visual>
+            <collision>
+                <geometry>
+                    <mesh filename="package://bravo_7_description/meshes/RS2-301.stl"/>
+                </geometry>
+            </collision>
+            <inertial>
+                <origin rpy="0 0 -2.78554548618295" xyz="0.0595 0.0267 0"/>
+                <mass value="2e-06"/>
+                <inertia ixx="1.1e-09" ixy="0" ixz="0" iyy="1.1e-09" iyz="0" izz="1.1e-09"/>
+ 
+            </inertial>
+        </link>
+
+        <joint name="${name}_rs2_301_joint" type="revolute">
+            <origin xyz="0.0241 -0.0268 0" rpy="0 0 0"/>
+            <axis xyz="0 0 -1"/>
+            <parent link="${name}_base_link"/>
+            <child link="${name}_rs2_301_link"/>
+            <limit lower="0" upper="1.0" effort="10" velocity="10"/>
+            <mimic joint="${name}_rs2_300_joint" multiplier="1" offset="0"/>
+        </joint>
+    </xacro:macro>
+</robot>

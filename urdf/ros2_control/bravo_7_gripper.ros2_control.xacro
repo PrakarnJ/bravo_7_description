@@ -1,0 +1,69 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:macro name="bravo_7_gripper_ros2_control" params="name prefix use_gazebo:=false use_fake:=false">
+
+        <xacro:if value="${use_gazebo}">
+            <ros2_control name="${name}" type="actuator">
+                <hardware>
+                    <plugin>gazebo_ros2_control/GazeboSystem</plugin>
+                </hardware>
+                <joint name="${prefix}bravo_axis_a">
+                    <command_interface name="position" />
+                    <command_interface name="velocity" />
+                    <state_interface name="position"/>
+                    <state_interface name="velocity"/>
+                </joint>
+                <!-- <joint name="${prefix}bravo_finger_jaws_rs2_300_joint">
+                    <param name="mimic">${prefix}bravo_axis_a</param>
+                    <param name="multiplier">54</param>
+                    <command_interface name="position" />
+                    <command_interface name="velocity" />
+                    <state_interface name="position"/>
+                    <state_interface name="velocity"/>
+                </joint>
+                <joint name="${prefix}bravo_finger_jaws_rs2_301_joint">
+                    <param name="mimic">${prefix}bravo_finger_jaws_rs2_300_joint</param>
+                    <param name="multiplier">1</param>
+                    <command_interface name="position" />
+                    <command_interface name="velocity" />
+                    <state_interface name="position"/>
+                    <state_interface name="velocity"/>
+                </joint> -->
+            </ros2_control>
+        </xacro:if>
+        <xacro:unless value="${use_gazebo}">
+            <xacro:if value="${use_fake}">
+                <ros2_control name="${name}" type="system">
+                    <hardware>
+                        <plugin>fake_components/GenericSystem</plugin>
+                    </hardware>
+                    <joint name="bravo_axis_a">
+                        <param name="initial_position">0.0</param>
+                        <command_interface name="position" />
+                        <state_interface name="position"/>
+                        <state_interface name="velocity"/>
+                    </joint>
+                </ros2_control>
+            </xacro:if>
+            <xacro:unless value="${use_fake}">
+                <ros2_control name="${name}" type="actuator">
+                    <hardware>
+                        <plugin>bpl_robot_driver/BPLGripperHardwareInterface</plugin>
+                        <param name="param_hw_start_duration_sec">0</param>
+                        <param name="param_hw_stop_duration_sec">3.0</param>
+                        <param name="param_hw_slowdown">10</param>
+                    </hardware>
+                    <joint name="${prefix}bravo_axis_a">
+                        <command_interface name="position">
+                            <param name="min">0.001</param>
+                            <param name="max">0.1</param>
+                        </command_interface>
+                        <state_interface name="position"/>
+                    </joint>
+                </ros2_control>
+            </xacro:unless>
+        </xacro:unless>
+  </xacro:macro>
+
+</robot>
